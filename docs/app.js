@@ -1,4 +1,5 @@
-import { keepBest, shareText, statistics, streak } from "./catatan.js";
+import { keepBest, longDate, shareText, statistics, streak } from "./catatan.js";
+import { drawPicture } from "./gambar.js";
 import { Board, Graph, HARD_GUESSES, HINT_AFTER, MOST_GUESSES, dailyNumber, unpack } from "./graf.js";
 import { arrange, bend, drag, poolHeight } from "./tata.js";
 
@@ -163,19 +164,105 @@ function recordResult() {
   if (route) saved.history[day] = Math.min(result.used, saved.history[day] ?? Infinity);
 }
 
-async function share(button) {
-  const { puzzle, name } = current;
-  const address = location.protocol === "https:" ? location.origin + location.pathname : "";
-  const text = shareText({ name, used: board.route().length - 2, fewest: puzzle[2], guesses: play.guesses, hints: play.hints, hard: play.hard }, address);
-  const phone = matchMedia("(pointer: coarse)").matches && navigator.share;
+/* Sharing */
+
+const outcome = () => {
+  const route = board.route();
+  return { name: current.name, day: mode === "daily" ? Object.keys(saved.daily)[0] : null, used: route ? route.length - 2 : 0, fewest: current.puzzle[2], guesses: play.guesses, hints: play.hints, hard: play.hard };
+};
+const address = document.querySelector('meta[property="og:url"]')?.content ?? location.origin + location.pathname;
+let logo; // read once, the first time something is shared
+let picture = null; // a PNG file, made before a button is pressed, since browsers only allow sharing right after a press
+const sharesFiles = () => matchMedia("(pointer: coarse)").matches && Boolean(navigator.canShare?.({ files: [picture] }));
+
+async function makePicture() {
+  const { name, day, used, fewest, guesses, hints, hard } = outcome();
+  const hide = $("bagi-tutup").checked;
+  const top = board.strongest(board.links());
+  logo ??= fetch("logo.svg").then((r) => r.text()).then((text) => new DOMParser().parseFromString(text, "image/svg+xml"));
+  const canvas = document.createElement("canvas");
+  drawPicture(canvas, {
+    logo: await logo, name, hide, width: pool.width, height: pool.used,
+    date: day ? longDate(day) : "",
+    words: [...shown].map(([id, { node, goal, w, h, t }]) => ({ id, label: label(id), ...goal, w, h, t, size: parseFloat(getComputedStyle(node).fontSize), end: node.classList.contains("end"), route: node.classList.contains("route") })),
+    lines: paths,
+    title: used ? `Tersambung dengan ${used} kata` : "Belum tersambung",
+    notes: [
+      `${used && used <= fewest ? "Jalur terpendek. " : ""}${guesses} tebakan${hints ? `, ${hints} petunjuk` : ""}${hard ? ", mode sulit" : ""}.`,
+      ...(top && !hide ? [`Tautan terkuat: ${label(top.a)} dan ${label(top.b)}, ${Math.max(1, Math.round(top.score))}%`] : []),
+    ],
+    address: address.replace(/^https?:\/\/|\/$/g, ""),
+  });
+  const blob = await new Promise((done) => canvas.toBlob(done, "image/png"));
+  picture = new File([blob], `tautin-${name.toLowerCase().replace(" ", "-")}.png`, { type: "image/png" });
+  URL.revokeObjectURL($("bagi-gambar").src);
+  $("bagi-gambar").src = URL.createObjectURL(picture);
+}
+
+// Nothing can be pressed while the picture is being made, so an uncovered one can't slip out just after the switch is turned on.
+async function preparePicture() {
+  const controls = document.querySelectorAll(".ways button, #bagi-tutup");
+  for (const control of controls) control.disabled = true;
+  picture = null;
+  $("bagi-pesan").textContent = "";
   try {
-    if (phone) return await navigator.share({ text });
-    await navigator.clipboard.writeText(text);
-    button.textContent = "Tersalin";
-    setTimeout(() => (button.textContent = "Bagikan"), 2000);
+    await makePicture();
+    $("bagi-menu").hidden = !sharesFiles();
+    $("bagi-cara").textContent = "WhatsApp dan X terbuka di tab baru dengan teks yang sudah terisi. Gambarnya ikut tersalin, tinggal tempel di sana.";
   } catch (error) {
-    if (error.name !== "AbortError") say("Hasil tidak bisa disalin di peramban ini.");
+    console.error(error);
+    logo = undefined;
+    $("bagi-menu").hidden = true;
+    $("bagi-cara").textContent = "Gambar tidak bisa dibuat, tetapi teksnya tetap bisa dibagikan.";
   }
+  for (const control of controls) control.disabled = control.id === "bagi-simpan" && !picture;
+}
+
+function openShare() {
+  $("bagikan").showModal();
+  preparePicture();
+}
+
+// The phone's own share menu, the only way to hand over the picture and the text together.
+async function sharePicture() {
+  try {
+    await navigator.share({ files: [picture], text: shareText(outcome(), address) });
+  } catch (error) {
+    if (error.name !== "AbortError") $("bagi-pesan").textContent = "Menu berbagi tidak bisa dibuka. Simpan gambarnya, lalu lampirkan."; // AbortError: the player closed the menu
+  }
+}
+
+// Opens WhatsApp or X in a new tab. Web addresses can only carry text, so the picture goes along on the clipboard.
+async function sendTo(link) {
+  const text = shareText(outcome(), address);
+  let copied = false;
+  try {
+    const copying = navigator.clipboard.write([new ClipboardItem({ "image/png": picture })]).then(() => true);
+    copied = await Promise.race([copying, new Promise((done) => setTimeout(done, 800, false))]); // browsers only allow a new tab soon after the press
+  } catch {
+    // Not every browser can copy a picture.
+  }
+  const url = link + encodeURIComponent(text);
+  const tab = window.open(url, "_blank");
+  if (tab) tab.opener = null;
+  $("bagi-pesan").replaceChildren(
+    copied ? "Gambar tersalin. Tempel di sebelah teksnya." : "Gambar tidak bisa disalin di sini. Simpan gambarnya, lalu lampirkan.",
+    ...(tab ? [] : [" ", element("a", { href: url, target: "_blank", rel: "noopener", textContent: "Buka halamannya" })]),
+  );
+}
+
+async function copyText() {
+  try {
+    await navigator.clipboard.writeText(shareText(outcome(), address));
+    $("bagi-pesan").textContent = "Teks dan tautan tersalin.";
+  } catch {
+    $("bagi-pesan").textContent = "Teks tidak bisa disalin di peramban ini.";
+  }
+}
+
+function savePicture() {
+  element("a", { href: $("bagi-gambar").src, download: picture.name }).click();
+  $("bagi-pesan").textContent = "Gambar disimpan.";
 }
 
 function showResult() {
@@ -241,6 +328,7 @@ function draw() {
     const looks = ["word", word === board.start || word === board.goal ? "end" : "", route.includes(word.id) ? "route" : "", t === null ? "loose" : ""];
     item.node.className = looks.filter(Boolean).join(" ");
     item.node.style.setProperty("--t", t ?? 0.5);
+    item.t = t;
     item.w = item.node.offsetWidth;
     item.h = item.node.offsetHeight;
     return { id: word.id, w: item.w, h: item.h, t };
@@ -260,8 +348,9 @@ function draw() {
     .map((l) => {
       const node = document.createElementNS("http://www.w3.org/2000/svg", "path");
       const loose = !progress.has(l.a);
-      if (!loose) node.style.setProperty("--t", (progress.get(l.a) + progress.get(l.b)) / 2);
-      return { ...l, loose, node, curve: curve(l, boxes) };
+      const t = loose ? null : (progress.get(l.a) + progress.get(l.b)) / 2;
+      if (!loose) node.style.setProperty("--t", t);
+      return { ...l, t, loose, node, curve: curve(l, boxes) };
     });
   $("garis").replaceChildren(...paths.map((p) => p.node));
   $("kolam").style.height = `${height}px`;
@@ -438,7 +527,7 @@ function drawResult(route) {
   }
 
   const actions = element("div", { className: "actions" });
-  if (route.length) actions.append(element("button", { type: "button", textContent: "Bagikan", onclick: (event) => share(event.currentTarget) }));
+  actions.append(element("button", { type: "button", textContent: "Bagikan", onclick: openShare }));
   actions.append(
     mode === "daily"
       ? element("button", { type: "button", className: "main-action", textContent: "Lanjut latihan", onclick: () => open("practice") })
@@ -470,6 +559,12 @@ $("ulang").onclick = () => {
   save();
   open(mode);
 };
+$("bagi-menu").onclick = sharePicture;
+$("bagi-wa").onclick = () => sendTo("https://api.whatsapp.com/send?text=");
+$("bagi-x").onclick = () => sendTo("https://x.com/intent/post?text=");
+$("bagi-salin").onclick = copyText;
+$("bagi-simpan").onclick = savePicture;
+$("bagi-tutup").onchange = () => preparePicture().then(() => $("bagi-tutup").focus()); // it was switched off meanwhile, which loses the focus
 new ResizeObserver(() => measure() && board && draw()).observe($("kolam"));
 // A page left open past midnight moves on to the new day.
 document.addEventListener("visibilitychange", () => {

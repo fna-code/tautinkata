@@ -44,10 +44,18 @@ export function statistics(history, results, today) {
   };
 }
 
-export function shareText({ name, used, fewest, guesses, hints, hard }, address = "") {
+// "2026-12-25" as "25 Desember 2026"
+export function longDate(day) {
+  return new Intl.DateTimeFormat("id", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+}
+
+// used is 0 when the words were never joined; day is left out for practice, which belongs to no day.
+export function shareText({ name, day, used, fewest, guesses, hints, hard }, address = "") {
   const lines = [
-    `tautin ${name}`,
-    `\u{1F535}${"\u{1F7E3}".repeat(used)}\u{1F534} ${used} kata${used <= fewest ? ", jalur terpendek!" : ` (terpendek ${fewest})`}`,
+    `tautin ${name}${day ? ` (${longDate(day)})` : ""}`,
+    used
+      ? `\u{1F535}${"\u{1F7E3}".repeat(used)}\u{1F534} ${used} kata${used <= fewest ? ", jalur terpendek!" : ` (terpendek ${fewest})`}`
+      : "\u{1F535}\u{26AA}\u{1F534} belum tersambung",
     `${guesses} tebakan${hints ? `, ${hints} petunjuk` : ""}${hard ? ", mode sulit" : ""}`,
   ];
   return [...lines, ...(address ? [address] : [])].join("\n");

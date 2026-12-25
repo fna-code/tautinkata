@@ -93,6 +93,28 @@
     </ul>
   </div>
 </dialog>
+<dialog id="bagikan" aria-labelledby="bagikan-judul">
+  <div class="sheet">
+    <header>
+      <h2 id="bagikan-judul">Bagikan hasil</h2>
+      <form method="dialog"><button class="icon" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+    </header>
+    <img id="bagi-gambar" alt="Gambar hasil permainanmu">
+    <label class="switch">
+      <span><b>Tutupi kata-kataku</b><small>Agar jawabannya tidak bocor.</small></span>
+      <input type="checkbox" role="switch" id="bagi-tutup" checked>
+    </label>
+    <div class="ways">
+      <button type="button" class="main-action" id="bagi-menu" hidden>Bagikan gambar dan teks</button>
+      <button type="button" id="bagi-wa">WhatsApp</button>
+      <button type="button" id="bagi-x">X (Twitter)</button>
+      <button type="button" id="bagi-salin">Salin teks</button>
+      <button type="button" id="bagi-simpan">Simpan gambar</button>
+    </div>
+    <p id="bagi-cara"></p>
+    <p id="bagi-pesan" role="status"></p>
+  </div>
+</dialog>
 <dialog id="pengaturan" aria-labelledby="pengaturan-judul">
   <div class="sheet">
     <header>
