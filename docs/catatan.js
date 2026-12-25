@@ -60,7 +60,7 @@ export function longDate(day) {
 // used is 0 when the words were never joined; day is left out for practice, which belongs to no day.
 export function shareText({ name, day, used, fewest, guesses, hints, hard }, address = "") {
   const lines = [
-    `tautin ${name}${day ? ` (${longDate(day)})` : ""}`,
+    `tautin kata ${name}${day ? ` (${longDate(day)})` : ""}`,
     used
       ? `\u{1F535}${"\u{1F7E3}".repeat(used)}\u{1F534} ${used} kata${used <= fewest ? ", jalur terpendek!" : ` (terpendek ${fewest})`}`
       : "\u{1F535}\u{26AA}\u{1F534} belum tersambung",

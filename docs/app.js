@@ -195,7 +195,7 @@ async function makePicture() {
     address: address.replace(/^https?:\/\/|\/$/g, ""),
   });
   const blob = await new Promise((done) => canvas.toBlob(done, "image/png"));
-  picture = new File([blob], `tautin-${name.toLowerCase().replace(" ", "-")}.png`, { type: "image/png" });
+  picture = new File([blob], `tautin-kata-${name.toLowerCase().replace(" ", "-")}.png`, { type: "image/png" });
   URL.revokeObjectURL($("bagi-gambar").src);
   $("bagi-gambar").src = URL.createObjectURL(picture);
 }

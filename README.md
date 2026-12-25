@@ -1,14 +1,14 @@
-# **tautin**
+# **tautin kata**
 
 *Jembatani maknanya.*
 
-**tautin** adalah permainan kata bahasa Indonesia. Hubungkan dua kata dengan membuat jembatan dari makna keduanya.
+**tautin kata** adalah permainan kata bahasa Indonesia. Hubungkan dua kata dengan membuat jembatan dari makna keduanya.
 
 ### [▶ Main sekarang](https://fna-code.github.io/tautin/)
 
 Gratis, tanpa akun, dan bisa dimainkan di ponsel maupun komputer. Ada satu teka-teki baru setiap hari, ditambah teka-teki latihan.
 
-[![Contoh jembatan kata di tautin: gunung, api, kompor, dapur](docs/pratinjau.png)](https://fna-code.github.io/tautin/)
+[![Contoh jembatan kata di tautin kata: gunung, api, kompor, dapur](docs/pratinjau.png)](https://fna-code.github.io/tautin/)
 
 ## Cara main
 
@@ -37,11 +37,11 @@ Gratis, tanpa akun, dan bisa dimainkan di ponsel maupun komputer. Ada satu teka-
 
 ## Cara kerjanya
 
-**tautin** mengenal puluhan ribu kata bahasa Indonesia. Jauh sebelum kamu bermain, kata-kata itu sudah dibandingkan satu sama lain: seberapa dekat maknanya, dan seberapa sering orang memakainya bersama. Pasangan yang cukup dekat menjadi tautan, dan makin dekat pasangannya, makin kuat tautannya.
+**tautin kata** mengenal puluhan ribu kata bahasa Indonesia. Jauh sebelum kamu bermain, kata-kata itu sudah dibandingkan satu sama lain: seberapa dekat maknanya, dan seberapa sering orang memakainya bersama. Pasangan yang cukup dekat menjadi tautan, dan makin dekat pasangannya, makin kuat tautannya.
 
 Bahasa memang tidak selalu rapi, jadi sesekali ada tautan yang mengejutkan, atau tautan wajar yang terlewat.
 
-Saat kamu bermain, **tautin** tinggal mencocokkan tebakanmu dengan tautan yang sudah ada. Jadi, tidak ada AI yang ikut menilai, dan tebakanmu juga tidak dikirim ke mana-mana.
+Saat kamu bermain, **tautin kata** tinggal mencocokkan tebakanmu dengan tautan yang sudah ada. Jadi, tidak ada AI yang ikut menilai, dan tebakanmu juga tidak dikirim ke mana-mana.
 
 ## Data permainanmu
 
@@ -49,11 +49,13 @@ Kemajuan, statistik, dan pengaturanmu hanya disimpan di peramban yang kamu pakai
 
 ## Kredit
 
-**tautin** terinspirasi oleh Linxicon, permainan serupa dalam bahasa Inggris, tetapi tidak dibuat dan tidak didukung oleh pembuat aslinya.
+**tautin kata** terinspirasi oleh Linxicon, permainan serupa dalam bahasa Inggris, tetapi tidak dibuat dan tidak didukung oleh pembuat aslinya.
+
+**tautin kata** juga tidak terkait dengan layanan, aplikasi, atau merek lain yang namanya mirip.
 
 Terima kasih kepada para penyusun [Wiktionary](https://en.wiktionary.org) (CC BY-SA 4.0), [Wordnet Bahasa](https://omwn.org) (MIT), dan [Wikipedia bahasa Indonesia](https://id.wikipedia.org) (CC BY-SA 4.0). Terima kasih juga kepada tim IndoNLU untuk [IndoBERT](https://huggingface.co/indobenchmark/indobert-base-p1) (MIT), Grave dkk. (2018) untuk [fastText](https://fasttext.cc/docs/en/crawl-vectors.html) (CC BY-SA 3.0), serta [OpenSubtitles.org](http://www.opensubtitles.org/) dan [OPUS](https://opus.nlpl.eu).
 
-Ejaan dan pilihan katanya merujuk pada Kamus Besar Bahasa Indonesia (KBBI) dari Badan Pengembangan dan Pembinaan Bahasa. Badan Bahasa tidak terlibat dalam pembuatan **tautin**.
+Ejaan dan pilihan katanya merujuk pada Kamus Besar Bahasa Indonesia (KBBI) dari Badan Pengembangan dan Pembinaan Bahasa. Badan Bahasa tidak terlibat dalam pembuatan **tautin kata**.
 
 ## Lisensi
 
