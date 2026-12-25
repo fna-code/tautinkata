@@ -1,4 +1,4 @@
-import { keepBest, longDate, shareText, statistics, streak } from "./catatan.js";
+import { keepBest, longDate, pickAnother, shareText, statistics, streak } from "./catatan.js";
 import { drawPicture } from "./gambar.js";
 import { Board, Graph, HARD_GUESSES, HINT_AFTER, MOST_GUESSES, dailyNumber, unpack } from "./graf.js";
 import { arrange, bend, drag, poolHeight } from "./tata.js";
@@ -12,7 +12,8 @@ const saved = (() => {
   } catch {
     // Damaged or blocked storage: start afresh.
   }
-  return { daily: old?.daily ?? {}, practice: { ...old?.practice, number: Number(old?.practice?.number) || 0 }, history: { ...old?.history }, results: { daily: { ...old?.results?.daily }, practice: { ...old?.results?.practice } }, seenHelp: old?.seenHelp ?? false, settings: { theme: "light", hard: false, ...old?.settings } };
+  // practice.number is from when practice puzzles came in order; a game that was going on then can still be finished.
+  return { daily: old?.daily ?? {}, practice: old?.practice?.play ? { puzzle: old.practice.puzzle ?? old.practice.number, play: old.practice.play } : {}, history: { ...old?.history }, results: { daily: { ...old?.results?.daily } }, seenHelp: old?.seenHelp ?? false, settings: { theme: "light", hard: false, ...old?.settings } };
 })();
 if (!["light", "dark", "device"].includes(saved.settings.theme)) saved.settings.theme = "light";
 const save = () => {
@@ -69,8 +70,9 @@ function pickPuzzle() {
     const number = dailyNumber(puzzles.mulai, new Date());
     return { puzzle: puzzles.harian[number % puzzles.harian.length], name: `Harian ${number + 1}` };
   }
-  const number = saved.practice.number;
-  return { puzzle: puzzles.latihan[number % puzzles.latihan.length], name: `Latihan ${number + 1}` };
+  // Only the puzzle being played is remembered, so it survives a reload. Which ones came before isn't.
+  if (!puzzles.latihan[saved.practice.puzzle]) saved.practice = { puzzle: pickAnother(puzzles.latihan.length) };
+  return { puzzle: puzzles.latihan[saved.practice.puzzle], name: "Latihan" };
 }
 
 function open(next) {
@@ -156,9 +158,8 @@ function add(text) {
 // The day a daily puzzle was opened is the day it counts for, even past midnight.
 function recordResult() {
   const route = board.route();
-  if (!route && !out()) return;
+  if (mode === "practice" || (!route && !out())) return;
   const result = { used: route ? route.length - 2 : 0, fewest: current.puzzle[2], guesses: play.guesses, hints: play.hints, hard: play.hard };
-  if (mode === "practice") return keepBest(saved.results.practice, saved.practice.number, result);
   const day = Object.keys(saved.daily)[0];
   keepBest(saved.results.daily, day, result);
   if (route) saved.history[day] = Math.min(result.used, saved.history[day] ?? Infinity);
@@ -537,7 +538,7 @@ function drawResult(route) {
 }
 
 function nextPractice() {
-  saved.practice = { number: saved.practice.number + 1 };
+  saved.practice = { puzzle: pickAnother(puzzles.latihan.length, saved.practice.puzzle) };
   open("practice");
   save();
   scrollTo({ top: 0 });
@@ -574,12 +575,12 @@ document.addEventListener("visibilitychange", () => {
 /* Pop-ups */
 
 function drawStatistics() {
-  const s = statistics(saved.history, saved.results, today());
+  const s = statistics(saved.history, saved.results.daily, today());
   const share = (won, played) => (played ? `${Math.round((100 * won) / played)}%` : "-");
   const figures = (...rows) => element("dl", { className: "figures" }, ...rows.map(([name, value]) => element("div", {}, element("dt", { textContent: name }), element("dd", { textContent: value }))));
   const title = (textContent) => element("h3", { textContent });
-  if (!s.daily.played && !s.practice.played) {
-    return $("angka").replaceChildren(element("p", { textContent: "Belum ada teka-teki yang selesai. Statistikmu muncul di sini setelah permainan pertama." }));
+  if (!s.played) {
+    return $("angka").replaceChildren(element("p", { textContent: "Belum ada teka-teki harian yang selesai. Statistikmu muncul di sini setelah yang pertama. Latihan tidak dihitung." }));
   }
   const most = Math.max(1, ...s.words);
   const bars = s.words.map((n, i) => {
@@ -590,9 +591,7 @@ function drawStatistics() {
   const average = s.guesses === null ? "-" : s.guesses.toLocaleString("id", { maximumFractionDigits: 1 });
   $("angka").replaceChildren(
     title("Harian"),
-    figures(["dimainkan", s.daily.played], ["menang", share(s.daily.won, s.daily.played)], ["hari beruntun", s.daily.row], ["beruntun terpanjang", s.daily.longest]),
-    title("Latihan"),
-    figures(["dimainkan", s.practice.played], ["menang", share(s.practice.won, s.practice.played)]),
+    figures(["dimainkan", s.played], ["menang", share(s.won, s.played)], ["hari beruntun", s.row], ["beruntun terpanjang", s.longest]),
     title("Kata yang dipakai saat menang"),
     element("ul", { className: "bars" }, ...bars),
     title("Dari semua kemenangan"),
