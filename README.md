@@ -4,11 +4,11 @@
 
 **tautin kata** adalah permainan kata bahasa Indonesia. Hubungkan dua kata dengan membuat jembatan dari makna keduanya.
 
-### [▶ Main sekarang](https://fna-code.github.io/tautin/)
+### [▶ Main sekarang](https://fna-code.github.io/tautinkata/)
 
 Gratis, tanpa akun, dan bisa dimainkan di ponsel maupun komputer. Ada satu teka-teki baru setiap hari, ditambah teka-teki latihan.
 
-[![Contoh jembatan kata di tautin kata: gunung, api, kompor, dapur](docs/pratinjau.png)](https://fna-code.github.io/tautin/)
+[![Contoh jembatan kata di tautin kata: gunung, api, kompor, dapur](docs/pratinjau.png)](https://fna-code.github.io/tautinkata/)
 
 ## Cara main
 
@@ -59,4 +59,4 @@ Ejaan dan pilihan katanya merujuk pada Kamus Besar Bahasa Indonesia (KBBI) dari 
 
 ## Lisensi
 
-Daftar kata yang diolah dari Wiktionary mengikuti lisensi [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.id). Rincian dan teks lisensi lainnya ada di halaman [Kredit dan lisensi](https://fna-code.github.io/tautin/kredit.html).
+Daftar kata yang diolah dari Wiktionary mengikuti lisensi [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.id). Rincian dan teks lisensi lainnya ada di halaman [Kredit dan lisensi](https://fna-code.github.io/tautinkata/kredit.html).
