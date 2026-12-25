@@ -1,0 +1,54 @@
+// Wins, streaks and the text for sharing. No DOM access, so Node can test it.
+// history maps a day such as "2026-12-25" to the fewest words used that day.
+
+export function dayBefore(day) {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+}
+
+// Days won in a row up to today. Today not being won yet doesn't break the streak.
+export function streak(history, today) {
+  let day = today in history ? today : dayBefore(today);
+  let count = 0;
+  while (day in history) {
+    count++;
+    day = dayBefore(day);
+  }
+  return count;
+}
+
+// Keeps the best result per puzzle: a win beats a loss, then fewer words win.
+export function keepBest(results, key, result) {
+  const old = results[key];
+  if (!old || (result.used && (!old.used || result.used < old.used))) results[key] = result;
+}
+
+// results.daily and results.practice map a day or a number to { used, fewest, guesses, hints, hard }; used is 0 for a loss.
+// Days won before results were kept are only in history.
+export function statistics(history, results, today) {
+  const daily = { ...Object.fromEntries(Object.entries(history).map(([day, used]) => [day, { used }])), ...results.daily };
+  const count = (games) => ({ played: games.length, won: games.filter((g) => g.used).length });
+  let longest = 0;
+  for (const day of Object.keys(history)) longest = Math.max(longest, streak(history, day));
+  const wins = [...Object.values(daily), ...Object.values(results.practice)].filter((g) => g.used);
+  const timed = wins.filter((g) => g.guesses);
+  const words = [2, 3, 4, 5, 6].map((n) => wins.filter((g) => (n === 6 ? g.used >= 6 : g.used === n)).length);
+  return {
+    daily: { ...count(Object.values(daily)), row: streak(history, today), longest },
+    practice: count(Object.values(results.practice)),
+    words, // wins with 2, 3, 4, 5 and 6 or more words
+    guesses: timed.length ? timed.reduce((sum, g) => sum + g.guesses, 0) / timed.length : null,
+    shortest: timed.filter((g) => g.used <= g.fewest).length,
+    noHints: timed.filter((g) => !g.hints).length,
+    hard: timed.filter((g) => g.hard).length,
+  };
+}
+
+export function shareText({ name, used, fewest, guesses, hints, hard }, address = "") {
+  const lines = [
+    `tautin ${name}`,
+    `\u{1F535}${"\u{1F7E3}".repeat(used)}\u{1F534} ${used} kata${used <= fewest ? ", jalur terpendek!" : ` (terpendek ${fewest})`}`,
+    `${guesses} tebakan${hints ? `, ${hints} petunjuk` : ""}${hard ? ", mode sulit" : ""}`,
+  ];
+  return [...lines, ...(address ? [address] : [])].join("\n");
+}

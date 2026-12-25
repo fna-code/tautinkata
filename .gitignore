@@ -1,0 +1,5 @@
+# Only the game itself goes to GitHub: everything is skipped, then docs/ is let back in.
+# So data/, scripts/, eval/, tests/, logo/, the notes and the caches stay on this computer.
+/*
+!/.gitignore
+!/docs/
