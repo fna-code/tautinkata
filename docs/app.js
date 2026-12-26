@@ -1,6 +1,7 @@
 import { keepBest, longDate, pickAnother, shareText, statistics, streak } from "./catatan.js";
 import { drawPicture } from "./gambar.js";
 import { Board, Graph, HARD_GUESSES, HINT_AFTER, MOST_GUESSES, dailyNumber, unpack } from "./graf.js";
+import { count, signals } from "./hitung.js";
 import { arrange, bend, drag, poolHeight } from "./tata.js";
 
 const $ = (id) => document.getElementById(id);
@@ -13,7 +14,7 @@ const saved = (() => {
     // Damaged or blocked storage: start afresh.
   }
   // practice.number is from when practice puzzles came in order; a game that was going on then can still be finished.
-  return { daily: old?.daily ?? {}, practice: old?.practice?.play ? { puzzle: old.practice.puzzle ?? old.practice.number, play: old.practice.play } : {}, history: { ...old?.history }, results: { daily: { ...old?.results?.daily } }, seenHelp: old?.seenHelp ?? false, settings: { theme: "light", hard: false, ...old?.settings } };
+  return { daily: old?.daily ?? {}, practice: old?.practice?.play ? { puzzle: old.practice.puzzle ?? old.practice.number, play: old.practice.play } : {}, history: { ...old?.history }, results: { daily: { ...old?.results?.daily } }, seenHelp: old?.seenHelp ?? false, counted: old?.counted ?? false, settings: { theme: "light", hard: false, ...old?.settings } };
 })();
 if (!["light", "dark", "device"].includes(saved.settings.theme)) saved.settings.theme = "light";
 const save = () => {
@@ -132,10 +133,11 @@ function add(text) {
   }
 
   play.guesses++;
+  const joined = board.route();
+  count(signals(saved, play, mode, wasJoined, Boolean(joined)));
   recordResult();
   remember();
   selected = null;
-  const joined = board.route();
   if (joined && !wasJoined) say("Tersambung!");
   else if (result.links.length) {
     const shown = result.links.slice(0, 3).flatMap((l, i) => [i ? "; " : "", bold(l.word.label), ` (${strength(l.score)})`]);

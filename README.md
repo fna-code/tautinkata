@@ -45,7 +45,9 @@ Saat kamu bermain, **tautin kata** tinggal mencocokkan tebakanmu dengan tautan y
 
 ## Data permainanmu
 
-Kemajuan, statistik, dan pengaturanmu hanya disimpan di peramban yang kamu pakai. Situs ini tidak memakai kuki, iklan, atau pelacak.
+Kemajuan, statistik, dan pengaturanmu hanya disimpan di peramban yang kamu pakai. Situs ini tidak memakai kuki atau iklan.
+
+Untuk mengetahui seberapa ramai permainannya, situs ini menghitung berapa kali teka-teki dimulai dan diselesaikan, serta berapa peramban yang baru pertama kali dipakai bermain. Hitungan ini dicatat lewat [GoatCounter](https://www.goatcounter.com), beserta jenis peramban, sistem, bahasa, dan negara. Nama, alamat IP, dan tebakanmu tidak dicatat.
 
 ## Kredit
 
