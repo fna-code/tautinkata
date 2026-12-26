@@ -35,6 +35,8 @@ Gratis, tanpa akun, dan bisa dimainkan di ponsel maupun komputer. Ada satu teka-
 - Angka di bawah kotak menunjukkan sedekat apa sisi biru dan sisi merah. Dua kata bertaut mulai 40%.
 - Terlalu mudah? Nyalakan **mode sulit** di pengaturan: 25 tebakan, tanpa petunjuk.
 
+Contoh lain, kiat kalau buntu, dan pertanyaan yang sering muncul ada di halaman [Cara main](https://fna-code.github.io/tautinkata/cara-main.html).
+
 ## Cara kerjanya
 
 **tautin kata** mengenal puluhan ribu kata bahasa Indonesia. Jauh sebelum kamu bermain, kata-kata itu sudah dibandingkan satu sama lain: seberapa dekat maknanya, dan seberapa sering orang memakainya bersama. Pasangan yang cukup dekat menjadi tautan, dan makin dekat pasangannya, makin kuat tautannya.

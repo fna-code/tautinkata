@@ -490,8 +490,10 @@ function drawControls() {
   for (const id of ["ulang", "lewati"]) $(id).hidden = mode === "daily";
 }
 
-// How close the start's side and the goal's side are, or the strongest link of the finished bridge.
+// How close the start's side and the goal's side are, or the strongest link of the finished bridge. Before the first guess, the page's own line about the game.
+const welcome = [...$("terkuat").childNodes];
 function drawStrongest(links, joined) {
+  if (!play.guesses) return $("terkuat").replaceChildren(...welcome);
   const top = board.strongest(links);
   $("terkuat").replaceChildren(
     joined ? "Tautan terkuat di jembatanmu: " : "Tautan terkuat antara dua sisi: ",
